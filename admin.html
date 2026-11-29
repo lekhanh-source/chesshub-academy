@@ -1,0 +1,67 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản trị – CHESSHUB ACADEMY</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#092D56"><meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--navy:#092D56;--blue:#174477;--gold:#D5B348;--bg:#F7F8FA;--card:#fff;--tx:#14233a;--mu:#5d6b80;--bd:#dde3ec;--c1:#fbf1cf;--c2:#dfe8f5;--bad:#b3261e;--ok:#1f8a4c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1726;--card:#16233a;--tx:#e8eef7;--mu:#9aa9c0;--bd:#2a3b57;--c1:#4a3f17;--c2:#1e3350;--bad:#ff8a80;--ok:#5fd08a}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}header h1{font-size:18px;margin:0;flex:1}
+main{max-width:1200px;margin:0 auto;padding:14px}.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+input,select{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+button{font:inherit;min-height:40px;padding:6px 14px;border-radius:8px;border:0;background:var(--gold);color:var(--navy);font-weight:700;cursor:pointer}button.o{background:transparent;border:1px solid var(--bd);color:inherit;font-weight:500}header button.o{border-color:#ffffff66;color:#fff}
+button.on{background:var(--navy);color:#fff}button.d{background:transparent;color:var(--bad);border:1px solid var(--bd);min-height:32px;padding:2px 8px;font-weight:500}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bar .sp{flex:1}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}th{font-size:12px;color:var(--mu);white-space:nowrap}
+.mu{color:var(--mu)}small{display:block;color:var(--mu);font-size:12px}.err{color:var(--bad);font-weight:600}.fg{color:var(--ok);font-weight:700}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;background:var(--c2)}.pill.basic{background:var(--c1)}
+tr.full td{background:color-mix(in srgb,var(--ok) 10%,transparent)}
+#login{max-width:360px;margin:40px auto}#login input{width:100%;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 16px;border-radius:999px;display:none}
+.hide{display:none!important}
+</style></head><body>
+<header><h1>♟ CHESSHUB – Quản trị</h1><span id="who" class="hide"></span><button class="o hide" id="out">Đăng xuất</button></header>
+<main>
+<div id="login" class="card"><h2 style="margin:0 0 6px;font-size:18px">Đăng nhập quản trị</h2><label for="e" class="mu">Email</label><input id="e" type="email" autocomplete="username"><label for="pw" class="mu">Mật khẩu</label><input id="pw" type="password" autocomplete="current-password"><p id="lerr" class="err" role="alert"></p><button id="go" style="width:100%">Đăng nhập</button></div>
+<div id="app" class="hide">
+<div class="bar"><button id="t1" class="on">Đơn đăng ký</button><button id="t2" class="o">Ca học &amp; nhóm</button><span class="sp"></span><button class="o" id="rf">Làm mới</button><button class="o" id="csv">Xuất CSV</button></div>
+<div id="p1" class="card"><div class="bar"><select id="fs"><option value="">Mọi trạng thái</option><option value="waiting">Chờ xử lý</option><option value="assessed">Đã đánh giá</option><option value="grouped">Đã xếp nhóm</option><option value="paid">Đã đóng phí</option><option value="cancelled">Đã hủy</option></select><input id="q" type="search" placeholder="Tìm tên, SĐT, mã đơn…" style="flex:1;min-width:180px"><span id="cn" class="mu"></span></div><div class="wrap"><table><thead><tr><th>Mã / ngày tạo</th><th>Bé</th><th>Phụ huynh</th><th>Ca học</th><th>Ghi chú</th><th>Trạng thái</th><th></th></tr></thead><tbody id="rb"></tbody></table></div></div>
+<div id="p2" class="card hide"><p class="mu" style="margin-top:0">Chỉ tính đơn ở trạng thái “Chờ xử lý” và “Đã đánh giá”. Khi xếp nhóm xong, hãy đổi đơn sang “Đã xếp nhóm” để số đếm của ca tự giảm.</p><div class="wrap"><table><thead><tr><th>Ca</th><th>Lớp</th><th>Đang chờ</th><th>Danh sách chờ</th><th>Mở đăng ký</th></tr></thead><tbody id="sb"></tbody></table></div></div>
+</div></main><div id="toast" role="status"></div>
+<script>
+const SB="https://bdtcrmgdishnmcpkboea.supabase.co",KEY="sb_publishable_ICnItZ17Vs8GHsNJIETXww_8_8gTkho";
+const $=s=>document.querySelector(s),D=["T2","T3","T4","T5","T6","T7","CN"],LV={basic:"Căn bản",tactics:"Chiến thuật"};
+const ST={waiting:"Chờ xử lý",assessed:"Đã đánh giá",grouped:"Đã xếp nhóm",paid:"Đã đóng phí",cancelled:"Đã hủy"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tok=null,rt=null,REG=[],SL=[];
+const store=v=>{try{v?sessionStorage.setItem("ch_rt",v):sessionStorage.removeItem("ch_rt")}catch{}};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)};
+async function auth(grant,body){const r=await fetch(`${SB}/auth/v1/token?grant_type=${grant}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)return false;const j=await r.json();tok=j.access_token;rt=j.refresh_token;store(rt);return true}
+async function api(path,opt={},retry=true){const r=await fetch(SB+path,{...opt,headers:{apikey:KEY,"Content-Type":"application/json",Authorization:"Bearer "+tok,...(opt.headers||{})}});
+if(r.status===401&&retry&&rt&&await auth("refresh_token",{refresh_token:rt}))return api(path,opt,false);if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function enter(){const ok=await api("/rest/v1/rpc/is_admin",{method:"POST",body:"{}"});if(ok!==true){logout();$("#lerr").textContent="Tài khoản này chưa được cấp quyền quản trị.";return}
+$("#login").classList.add("hide");$("#app").classList.remove("hide");$("#out").classList.remove("hide");await load()}
+async function load(){try{[REG,SL]=await Promise.all([api("/rest/v1/registrations?select=*,registration_slots(slot_id)&order=created_at.desc&limit=2000"),api("/rest/v1/slots?select=*&order=day,start_time")]);draw()}catch{toast("Không tải được dữ liệu")}}
+function logout(){tok=rt=null;store(null);$("#app").classList.add("hide");$("#out").classList.add("hide");$("#login").classList.remove("hide")}
+$("#go").onclick=async()=>{$("#lerr").textContent="";$("#go").disabled=true;try{if(!await auth("password",{email:$("#e").value.trim(),password:$("#pw").value})){$("#lerr").textContent="Sai email hoặc mật khẩu.";return}$("#pw").value="";await enter()}catch{$("#lerr").textContent="Không đăng nhập được, thử lại."}finally{$("#go").disabled=false}};
+$("#pw").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};$("#out").onclick=logout;$("#rf").onclick=load;
+const sl=id=>{const s=SL.find(x=>x.id===id);return s?`${D[s.day-1]} ${s.start_time.slice(0,5)}`:id};
+const slots=r=>(r.registration_slots||[]).map(x=>x.slot_id);
+function draw(){const f=$("#fs").value,q=$("#q").value.trim().toLowerCase();
+const L=REG.filter(r=>(!f||r.status===f)&&(!q||[r.code,r.student_name,r.parent_name,r.phone,r.zalo].join(" ").toLowerCase().includes(q)));$("#cn").textContent=`${L.length}/${REG.length} đơn`;
+$("#rb").innerHTML=L.map(r=>`<tr><td><b>${esc(r.code)}</b><small>${esc(new Date(r.created_at).toLocaleString("vi-VN"))}</small></td><td><b>${esc(r.student_name)}</b><small>${esc(r.dob)} · ${esc(r.gender||"–")}</small><small>${esc(r.school||"")}</small><small>${esc(r.chess_level||"")}</small></td><td>${esc(r.parent_name)}<small><a href="tel:${esc(r.phone.replace(/[^0-9+]/g,""))}">${esc(r.phone)}</a>${r.zalo?" · Zalo "+esc(r.zalo):""}</small><small>${esc(r.email||"")}</small></td><td>${slots(r).map(i=>`<span class="pill ${(SL.find(s=>s.id===i)||{}).level}">${esc(sl(i))}</span>`).join(" ")}</td><td>${esc(r.goal||"")}<small>${esc(r.note||"")}</small></td><td><select data-st="${esc(r.id)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===r.status?" selected":""}>${v}</option>`).join("")}</select></td><td><button class="d" data-del="${esc(r.id)}">Xóa</button></td></tr>`).join("")||`<tr><td colspan="7" class="mu">Chưa có đơn.</td></tr>`;
+const act=REG.filter(r=>r.status==="waiting"||r.status==="assessed");
+$("#sb").innerHTML=SL.map(s=>{const w=act.filter(r=>slots(r).includes(s.id)),n=w.length;return`<tr class="${n>=4?"full":""}"><td><b>${D[s.day-1]} ${esc(s.start_time.slice(0,5))}–${esc(s.end_time.slice(0,5))}</b></td><td><span class="pill ${s.level}">${LV[s.level]}</span></td><td>${n%4}/4${n>=4?` <span class="fg">🎉 ${Math.floor(n/4)} nhóm đủ</span>`:""}<small>Tổng ${n} bé</small></td><td>${w.map(r=>esc(r.student_name)+" ("+esc(r.chess_level||"?")+")").join(", ")||"<span class='mu'>–</span>"}</td><td><button class="${s.is_open?"on":"o"}" data-op="${esc(s.id)}">${s.is_open?"Đang mở":"Đã đóng"}</button></td></tr>`}).join("")}
+$("#fs").onchange=$("#q").oninput=draw;
+$("#t1").onclick=()=>tab(1);$("#t2").onclick=()=>tab(2);
+function tab(n){$("#p1").classList.toggle("hide",n!==1);$("#p2").classList.toggle("hide",n!==2);$("#t1").className=n===1?"on":"o";$("#t2").className=n===2?"on":"o"}
+document.addEventListener("change",async e=>{const id=e.target.dataset.st;if(!id)return;try{await api(`/rest/v1/registrations?id=eq.${id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:e.target.value})});REG.find(r=>r.id===id).status=e.target.value;draw();toast("Đã cập nhật")}catch{toast("Lỗi, chưa lưu được");load()}});
+document.addEventListener("click",async e=>{const d=e.target.dataset.del,o=e.target.dataset.op;
+if(d){const r=REG.find(x=>x.id===d);if(!confirm(`Xóa vĩnh viễn đơn ${r.code} của bé ${r.student_name}? Không thể hoàn tác.`))return;try{await api(`/rest/v1/registrations?id=eq.${d}`,{method:"DELETE"});REG=REG.filter(x=>x.id!==d);draw();toast("Đã xóa")}catch{toast("Không xóa được")}}
+if(o){const s=SL.find(x=>x.id===o);try{await api(`/rest/v1/slots?id=eq.${o}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({is_open:!s.is_open})});s.is_open=!s.is_open;draw()}catch{toast("Không đổi được")}}});
+$("#csv").onclick=()=>{const c=v=>{v=String(v??"");if(/^[=@\t\r]|^[+-](?!\d)/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+const rows=[["Mã","Ngày tạo","Bé","Ngày sinh","Giới tính","Trường","Trình độ","Mục tiêu","Phụ huynh","SĐT","Zalo","Email","Ca học","Trạng thái","Ghi chú"],...REG.map(r=>[r.code,r.created_at,r.student_name,r.dob,r.gender,r.school,r.chess_level,r.goal,r.parent_name,r.phone,r.zalo,r.email,slots(r).map(sl).join("; "),ST[r.status],r.note])];
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(c).join(",")).join("\r\n")],{type:"text/csv"}));a.download="chesshub-don-dang-ky.csv";a.click()};
+(async()=>{let v=null;try{v=sessionStorage.getItem("ch_rt")}catch{}if(v&&await auth("refresh_token",{refresh_token:v}))try{await enter()}catch{logout()}})();
+</script></body></html>
